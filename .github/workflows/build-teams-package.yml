@@ -23,3 +23,4 @@ jobs:
           git commit -m "Build Teams app package" || exit 0
           git pull --rebase origin main
           git push origin HEAD:main
+# retrigger package build
