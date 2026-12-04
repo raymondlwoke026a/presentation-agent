@@ -1,0 +1,34 @@
+name: "Copilot Setup Steps"
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+      - .github/agents/copilot-studio-publisher.agent.md
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+      - .github/agents/copilot-studio-publisher.agent.md
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install Microsoft Copilot Studio MCP
+        run: |
+          npm config set registry https://registry.npmjs.org
+          npm install --global @microsoft/copilot-studio-mcp@latest
+          npm list --global @microsoft/copilot-studio-mcp --depth=0
