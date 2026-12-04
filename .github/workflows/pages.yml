@@ -26,3 +26,4 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+# deployment trigger 2026-12-05
