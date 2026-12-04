@@ -1,0 +1,46 @@
+name: 產生簡報
+description: 由 GitHub Actions 在背景產生 HTML 簡報
+title: "[Presentation] "
+labels: ["generate-deck"]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: 簡報主題
+      placeholder: 企業導入生成式 AI 的 90 天計畫
+    validations:
+      required: true
+  - type: input
+    id: audience
+    attributes:
+      label: 受眾
+      value: 企業決策者與部門主管
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: 簡報目的
+      value: 取得第一階段試點核准
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: 語言
+      options: ["繁體中文", "English", "日本語"]
+    validations:
+      required: true
+  - type: dropdown
+    id: slide_count
+    attributes:
+      label: 投影片張數
+      options: ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"]
+      default: 5
+    validations:
+      required: true
+  - type: textarea
+    id: source_notes
+    attributes:
+      label: 可驗證資料與來源筆記
+      description: 貼上可使用的數據、來源摘要、訪談筆記或必須納入的事實。

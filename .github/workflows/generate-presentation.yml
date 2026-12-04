@@ -1,0 +1,51 @@
+name: Generate Presentation
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      topic: {description: Presentation topic, required: true}
+      audience: {description: Audience, required: true, default: Leadership}
+      objective: {description: Objective, required: true, default: Approve a pilot}
+      language: {description: Language, required: true, default: 繁體中文}
+      slideCount: {description: Slide count, required: true, default: "10"}
+permissions:
+  contents: write
+  issues: write
+jobs:
+  generate:
+    if: github.event_name == 'workflow_dispatch' || (contains(github.event.issue.labels.*.name, 'generate-deck') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - name: Generate deck
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || github.run_id }}
+          INPUT_TOPIC: ${{ inputs.topic }}
+          INPUT_AUDIENCE: ${{ inputs.audience }}
+          INPUT_OBJECTIVE: ${{ inputs.objective }}
+          INPUT_LANGUAGE: ${{ inputs.language }}
+          INPUT_SLIDE_COUNT: ${{ inputs.slideCount }}
+        run: node scripts/generate-from-issue.mjs
+      - name: Publish generated deck
+        run: |
+          git config user.name "presentation-agent[bot]"
+          git config user.email "presentation-agent[bot]@users.noreply.github.com"
+          git add docs/decks
+          git commit -m "Generate presentation" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Comment with result
+        if: github.event_name == 'issues'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const url = `https://<scrubbed-url-domain>/presentation-agent/decks/issue-$%7Bcontext.issue.number%7D.html%60;
+            await github.rest.issues.createComment({...context.repo, issue_number: context.issue.number, body: `✅ 簡報已完成：${url}`});
+            await github.rest.issues.update({...context.repo, issue_number: context.issue.number, state: 'closed'});
