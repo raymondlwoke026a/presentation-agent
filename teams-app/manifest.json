@@ -1,11 +1,10 @@
 {
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
   "manifestVersion": "1.17",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "id": "cf79d4ce-95d8-4841-9745-d18dec567b4c",
-  "packageName": "com.cloudriches.presentationagent",
   "developer": {
-    "name": "CloudRiches Digital Technology Co., Ltd.",
+    "name": "CloudRiches",
     "websiteUrl": "https://cloudriches.com",
     "privacyUrl": "https://cloudriches.com",
     "termsOfUseUrl": "https://cloudriches.com"
