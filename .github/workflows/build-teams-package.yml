@@ -1,0 +1,25 @@
+name: Build Teams App Package
+on:
+  push:
+    branches: [main]
+    paths: ['teams-app/**', '.github/workflows/build-teams-package.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate package inputs
+        run: test -f teams-app/manifest.json && test -f teams-app/color.png && test -f teams-app/outline.png
+      - name: Build Teams package
+        run: cd teams-app && zip -j ../presentation-agent-teams.zip manifest.json color.png outline.png
+      - name: Commit package
+        run: |
+          git config user.name "presentation-agent[bot]"
+          git config user.email "presentation-agent[bot]@users.noreply.github.com"
+          git add presentation-agent-teams.zip
+          git commit -m "Build Teams app package" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
